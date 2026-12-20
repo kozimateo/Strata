@@ -1,3 +1,11 @@
+![Deepcore](docs/cover.svg)
+
+<p><b>Run large AI models locally on consumer hardware: chat, code and images on your own computer.</b></p>
+
+> Deepcore is our build of [Strata](https://github.com/Niko1221/Strata) by Niko1221 and the Strata contributors, under its MIT licence. Changed here (December 2026): the name and this header. Everything below is the original project's README, and product names inside the code are unchanged. All credit for the software goes to the original authors.
+
+---
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="app/host/public/brand/strata-lockup-dark.svg">
