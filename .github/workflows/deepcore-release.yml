@@ -93,7 +93,8 @@ jobs:
           VARIANT: cuda13
           PYTHON: python
           OUT: ${{ github.workspace }}/out-engine
-          STRATA_CMAKE_EXTRA: -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_CUDA_COMPILER_LAUNCHER=ccache
+          # $ORIGIN: the engine finds the CUDA libraries packed beside it, not in this runner's toolkit folder (tools/packaging/elf_check.py)
+          STRATA_CMAKE_EXTRA: -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_CUDA_COMPILER_LAUNCHER=ccache -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON -DCMAKE_INSTALL_RPATH=$ORIGIN
         run: |
           nvcc --version | tail -2
           sh tools/packaging/build_cuda_linux.sh
@@ -114,7 +115,7 @@ jobs:
           $v = $env:CUDA_WINDOWS; $mm = ($v -split '\.')[0..1] -join '.'
           $url = "https://developer.download.nvidia.com/compute/cuda/$v/network_installers/cuda_${v}_windows_network.exe"
           Invoke-WebRequest $url -OutFile cuda.exe
-          $parts = 'nvcc','cudart','cublas','cublas_dev','nvrtc','nvrtc_dev','nvml_dev','crt','nvptxcompiler' | ForEach-Object { "${_}_$mm" }
+          $parts = 'nvcc','nvvm','crt','cccl','cudart','cublas','cublas_dev','nvrtc','nvrtc_dev','nvml_dev','nvptxcompiler','nvjitlink','nvfatbin','cuda_profiler_api' | ForEach-Object { "${_}_$mm" }
           $p = Start-Process .\cuda.exe -ArgumentList (@('-s') + $parts) -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "CUDA installer exit $($p.ExitCode)" }
           $root = "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v$mm"
