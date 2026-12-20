@@ -1,0 +1,313 @@
+name: Deepcore release
+
+# Builds Deepcore from this repository: the NVIDIA engine (cuda13), Control, the Harness and the desktop app, for
+# Windows x64 and Linux x86_64. A push to deepcore-release is a test build: everything is built and kept as workflow
+# artifacts, nothing is signed or published. "Run workflow" with publish on signs the packages and the feed with
+# Deepcore's own keys (repository secrets made by tools/deepcore/setup-keys.sh) and publishes a GitHub release.
+#
+# Every run ends with a report on the ci-reports branch (tools/deepcore/ci_report.py), readable without Actions.
+#
+# Not built yet: the Mac app (needs an Apple Developer ID to be signed), cuda12 (Pascal/Volta), AMD and Intel engines.
+
+on:
+  push:
+    branches: [deepcore-release]
+    paths-ignore: ['docs/**', '**/*.md']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Sign and publish a GitHub release (needs the keys from tools/deepcore/setup-keys.sh)
+        type: boolean
+        default: false
+
+concurrency:
+  group: deepcore-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CUDA_SERIES: '13-0'          # apt package suffix
+  CUDA_WINDOWS: '13.0.2'
+  NODE_VERSION: '24.12.0'
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - id: v
+        env:
+          PUBLISH: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
+        run: |
+          version=$(python3 -c "import json;print(json.load(open('app/desktop/package.json'))['version'])")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$PUBLISH" = true ]; then
+            [ -f tools/deepcore/keys.json ] || { echo "::error::publish needs tools/deepcore/keys.json: run tools/deepcore/setup-keys.sh in a Codespace first"; exit 1; }
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Deepcore $version, publish: ${PUBLISH:-false}"
+
+  engine-linux:
+    needs: prepare
+    name: engine linux-x86_64 cuda13
+    # Ubuntu 22.04 = glibc 2.35, the floor the released Linux engine keeps (tools/packaging/README.md)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 340
+    steps:
+      - name: Free disk (the CUDA toolkit and the build need about 20 GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h / | tail -1
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: CUDA toolkit
+        run: |
+          wget -q https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb
+          sudo dpkg -i cuda-keyring_1.1-1_all.deb
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends "cuda-toolkit-${CUDA_SERIES}" ninja-build ccache
+          echo "/usr/local/cuda/bin" >> "$GITHUB_PATH"
+          echo "CUDA_HOME=/usr/local/cuda" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Python build tools
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -q -r terminal/requirements-build.txt 'cmake>=3.24,<4'
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-deepcore-linux-cuda13-${{ hashFiles('engine/**', 'terminal/tools/vision/**') }}
+          restore-keys: ccache-deepcore-linux-cuda13-
+      - name: Build the engine package
+        env:
+          VARIANT: cuda13
+          PYTHON: python
+          OUT: ${{ github.workspace }}/out-engine
+          STRATA_CMAKE_EXTRA: -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_CUDA_COMPILER_LAUNCHER=ccache
+        run: |
+          nvcc --version | tail -2
+          sh tools/packaging/build_cuda_linux.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: engine-linux-x86_64-cuda13, path: out-engine, if-no-files-found: error }
+
+  engine-windows:
+    needs: prepare
+    name: engine windows-x86_64 cuda13
+    runs-on: windows-2022
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: CUDA toolkit
+        shell: pwsh
+        run: |
+          $v = $env:CUDA_WINDOWS; $mm = ($v -split '\.')[0..1] -join '.'
+          $url = "https://developer.download.nvidia.com/compute/cuda/$v/network_installers/cuda_${v}_windows_network.exe"
+          Invoke-WebRequest $url -OutFile cuda.exe
+          $parts = 'nvcc','cudart','cublas','cublas_dev','nvrtc','nvrtc_dev','nvml_dev','crt','nvptxcompiler' | ForEach-Object { "${_}_$mm" }
+          $p = Start-Process .\cuda.exe -ArgumentList (@('-s') + $parts) -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "CUDA installer exit $($p.ExitCode)" }
+          $root = "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v$mm"
+          if (-not (Test-Path "$root\bin\nvcc.exe")) { throw "nvcc.exe is not in $root" }
+          "CUDA_PATH=$root" >> $env:GITHUB_ENV
+          "CUDA_PATH_V$($mm -replace '\.','_')=$root" >> $env:GITHUB_ENV
+          "$root\bin" >> $env:GITHUB_PATH
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Python build tools
+        run: python -m pip install -q -r terminal/requirements-build.txt "cmake>=3.24,<4" ninja
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Build the engine package
+        env:
+          OUT: ${{ github.workspace }}\out-engine
+          BUILD_JOBS: '3'
+        run: python tools/packaging/build_cuda_windows.py cuda13
+      - uses: actions/upload-artifact@v4
+        with: { name: engine-windows-x86_64-cuda13, path: out-engine, if-no-files-found: error }
+
+  app:
+    needs: prepare
+    name: app ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: linux-x86_64, os: ubuntu-22.04, node: linux-x64, bundles: 'appimage deb' }
+          - { platform: windows-x86_64, os: windows-2022, node: win-x64, bundles: nsis }
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Deepcore identity (our repository and keys)
+        if: needs.prepare.outputs.publish == 'true'
+        run: python3 -I tools/deepcore/identity.py --repo "${{ github.repository }}" --keys tools/deepcore/keys.json
+      - name: Linux packages for Tauri
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libssl-dev file
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: app/desktop/src-tauri }
+      - name: The private Node runtime
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then pwsh -File app/desktop/scripts/fetch-node.ps1; else app/desktop/scripts/fetch-node.sh --target ${{ matrix.node }}; fi
+      - name: The web UI
+        run: npm ci --prefix app/host && npm --prefix app/host run build
+      - name: Control (the bundled Python runtime and the strata command)
+        run: |
+          mkdir -p out-control
+          python -I tools/packaging/package_terminal.py --target ${{ matrix.platform }} --out out-control
+          archive=$(ls out-control/*.zip out-control/*.tar.gz 2>/dev/null | head -1)
+          [ -n "$archive" ] || { echo "::error::package_terminal.py made no archive"; exit 1; }
+          python -I app/desktop/scripts/stage-control.py --archive "$archive"
+          python -I app/desktop/scripts/stage-control.py --check
+      - name: The Harness (pinned in app/desktop/harness-pin.json)
+        run: |
+          commit=$(python3 -c "import json;print(json.load(open('app/desktop/harness-pin.json'))['commit'])")
+          git init -q harness-src && cd harness-src
+          git fetch -q --depth 1 https://github.com/deepseek-ai/deepseek-harness.git "$commit" && git checkout -q FETCH_HEAD
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm run build:artifacts
+          cd .. && node app/desktop/scripts/stage-harness.mjs --src harness-src
+      - name: Build the app
+        working-directory: app/desktop
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ needs.prepare.outputs.publish == 'true' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ needs.prepare.outputs.publish == 'true' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
+          PUBLISH: ${{ needs.prepare.outputs.publish }}
+        run: |
+          npm ci
+          extra=()
+          [ "$PUBLISH" = true ] && extra=(--config '{"bundle":{"createUpdaterArtifacts":true}}')
+          npx tauri build --bundles ${{ matrix.bundles }} "${extra[@]}"
+      - name: Name the installers Deepcore
+        env: { VERSION: '${{ needs.prepare.outputs.version }}' }
+        run: |
+          mkdir -p out-app
+          b=app/desktop/src-tauri/target/release/bundle
+          for f in "$b"/appimage/*.AppImage "$b"/appimage/*.AppImage.sig "$b"/deb/*.deb "$b"/nsis/*-setup.exe "$b"/nsis/*-setup.exe.sig; do
+            [ -f "$f" ] || continue
+            case "$f" in
+              *.AppImage) n="Deepcore-$VERSION-linux-x86_64.AppImage" ;;
+              *.AppImage.sig) n="Deepcore-$VERSION-linux-x86_64.AppImage.sig" ;;
+              *.deb) n="Deepcore-$VERSION-linux-amd64.deb" ;;
+              *-setup.exe) n="Deepcore-$VERSION-windows-x64-setup.exe" ;;
+              *-setup.exe.sig) n="Deepcore-$VERSION-windows-x64-setup.exe.sig" ;;
+            esac
+            cp "$f" "out-app/$n"
+          done
+          ls -la out-app
+          [ -n "$(ls out-app)" ] || { echo "::error::no installer was built"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.platform }}
+          path: out-app
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: control-${{ matrix.platform }}
+          path: out-control
+          if-no-files-found: error
+
+  publish:
+    needs: [prepare, engine-linux, engine-windows, app]
+    if: needs.prepare.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Deepcore identity
+        run: python3 -I tools/deepcore/identity.py --repo "${{ github.repository }}" --keys tools/deepcore/keys.json
+      - uses: actions/download-artifact@v4
+        with: { path: in }
+      - name: Sign the packages and build the feed
+        env:
+          FEED_KEY: ${{ secrets.DEEPCORE_FEED_KEY }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          key=$(mktemp -d)/feed-key.json; umask 077; printf '%s' "$FEED_KEY" > "$key"; umask 022
+          trap 'rm -f "$key"' EXIT
+          ft="python3 -I tools/packaging/feed_tool.py"
+          export PYTHONPATH=terminal
+          mkdir -p up entries/engine entries/control
+          for d in in/engine-*/*/; do
+            $ft sign-package "$d" --key "$key"
+            $ft pack-engine "$d" --out up --url-prefix ""
+          done
+          mv up/*.entry.json entries/engine/ 2>/dev/null || true
+          for plat in linux-x86_64 windows-x86_64; do
+            arch=$(ls in/control-$plat/*.zip in/control-$plat/*.tar.gz 2>/dev/null | head -1)
+            work=$(mktemp -d); case "$arch" in *.zip) unzip -q "$arch" -d "$work" ;; *) tar -xzf "$arch" -C "$work" ;; esac
+            folder=$(find "$work" -maxdepth 2 -name strata.py -printf '%h\n' | head -1)
+            $ft pack-control "$folder" --out up --version "$VERSION" --platform "$plat" --url-prefix ""
+          done
+          mv up/*.entry.json entries/control/ 2>/dev/null || true
+          cp in/app-*/* up/
+          base="https://github.com/$REPO/releases/download/v$VERSION"
+          for pair in "linux-x86_64:Deepcore-$VERSION-linux-x86_64.AppImage" "windows-x86_64:Deepcore-$VERSION-windows-x64-setup.exe"; do
+            t=${pair%%:*}; f=${pair#*:}
+            $ft set-app-platform --app-json up/latest.json --target "$t" --archive "up/$f" --sig "up/$f.sig" --url "$base/$f" --version "$VERSION"
+          done
+          $ft build-feed --out up --key "$key" --sequence "$(( $(date +%s) / 60 ))" --engine entries/engine --control entries/control \
+              --app-json up/latest.json --no-dsv41-carry
+          python3 -I - "tools/deepcore/keys.json" > feed-pub.json <<'PY'
+          import json, sys; print(json.dumps({"keys": [json.load(open(sys.argv[1]))["feed"]]}))
+          PY
+          $ft verify-feed up/strata-feed.json --pub feed-pub.json
+          (cd up && sha256sum -- * > SHA256SUMS.txt)
+          ls -la up
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          gh release create "v$VERSION" up/* --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --title "Deepcore $VERSION" --notes "Deepcore $VERSION for Windows x64 and Linux x86_64. The app downloads the engine for your NVIDIA card on first start. SHA256SUMS.txt lists every file's hash."
+
+  report:
+    needs: [prepare, engine-linux, engine-windows, app, publish]
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Write the report
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: python3 -I tools/deepcore/ci_report.py --repo "${{ github.repository }}" --run-id "${{ github.run_id }}" --out "$RUNNER_TEMP/report.md"
+      - name: Commit it to ci-reports
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd "$RUNNER_TEMP"
+          git init -q r && cd r
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          url="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 "$url" ci-reports 2>/dev/null; then git checkout -q FETCH_HEAD; else git checkout -q --orphan ci-reports; fi
+          mkdir -p runs
+          cp ../report.md "runs/${{ github.run_number }}.md"; cp ../report.md latest.md
+          git add -A && git commit -q -m "report: run ${{ github.run_number }}" && git push -q "$url" HEAD:refs/heads/ci-reports
