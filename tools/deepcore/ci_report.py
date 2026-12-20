@@ -17,6 +17,7 @@ import sys
 
 TAIL = 120
 ERROR_RE = re.compile(r"(error|fatal|failed|exception|traceback|not found|no such file|exit code [1-9])", re.I)
+ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 STAMP_RE = re.compile(r"^\d{4}-\d\d-\d\dT[\d:.]+Z ")
 
 
@@ -43,11 +44,11 @@ def main() -> int:
         failed_steps = [s["name"] for s in j.get("steps") or [] if s.get("conclusion") == "failure"]
         lines += ["", f"## {j['name']}: {j.get('conclusion') or j['status']}", "", f"Failed step: {', '.join(failed_steps) or 'none recorded'}", ""]
         try:
-            log = gh("api", f"repos/{a.repo}/actions/jobs/{j['id']}/logs").splitlines()
+            log = gh("api", "--allow-escape-sequences", f"repos/{a.repo}/actions/jobs/{j['id']}/logs").splitlines()
         except subprocess.CalledProcessError as e:
             lines.append(f"(no log: {e.stderr.strip()[:200]})")
             continue
-        log = [STAMP_RE.sub("", l) for l in log]
+        log = [ANSI_RE.sub("", STAMP_RE.sub("", l)) for l in log]
         errors = [l for l in log if ERROR_RE.search(l)][-40:]
         if errors:
             lines += ["Lines that look like errors:", "", "```", *errors, "```", ""]

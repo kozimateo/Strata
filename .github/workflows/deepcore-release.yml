@@ -81,7 +81,7 @@ jobs:
       - name: Python build tools
         run: |
           python -m venv .venv
-          .venv/bin/pip install -q -r terminal/requirements-build.txt 'cmake>=3.24,<4'
+          .venv/bin/pip install -q -r terminal/requirements-build.txt
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - uses: actions/cache@v4
         with:
@@ -125,7 +125,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - name: Python build tools
-        run: python -m pip install -q -r terminal/requirements-build.txt "cmake>=3.24,<4" ninja
+        run: python -m pip install -q -r terminal/requirements-build.txt
       - uses: ilammy/msvc-dev-cmd@v1
       - name: Build the engine package
         env:
@@ -175,7 +175,7 @@ jobs:
         run: |
           mkdir -p out-control
           python -I tools/packaging/package_terminal.py --target ${{ matrix.platform }} --out out-control
-          archive=$(ls out-control/*.zip out-control/*.tar.gz 2>/dev/null | head -1)
+          archive=$(find out-control -maxdepth 1 \( -name '*.zip' -o -name '*.tar.gz' \) | head -1)
           [ -n "$archive" ] || { echo "::error::package_terminal.py made no archive"; exit 1; }
           python -I app/desktop/scripts/stage-control.py --archive "$archive"
           python -I app/desktop/scripts/stage-control.py --check
@@ -259,7 +259,7 @@ jobs:
           done
           mv up/*.entry.json entries/engine/ 2>/dev/null || true
           for plat in linux-x86_64 windows-x86_64; do
-            arch=$(ls in/control-$plat/*.zip in/control-$plat/*.tar.gz 2>/dev/null | head -1)
+            arch=$(find "in/control-$plat" -maxdepth 1 \( -name '*.zip' -o -name '*.tar.gz' \) | head -1)
             work=$(mktemp -d); case "$arch" in *.zip) unzip -q "$arch" -d "$work" ;; *) tar -xzf "$arch" -C "$work" ;; esac
             folder=$(find "$work" -maxdepth 2 -name strata.py -printf '%h\n' | head -1)
             $ft pack-control "$folder" --out up --version "$VERSION" --platform "$plat" --url-prefix ""
