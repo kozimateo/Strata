@@ -32,7 +32,21 @@ for tool in gh python3 npx openssl; do
   command -v "$tool" >/dev/null || { echo "setup-keys: $tool is missing (a GitHub Codespace has all of them)" >&2; exit 2; }
 done
 
-repo=$(gh repo view --json nameWithOwner -q .nameWithOwner)
+# This checkout's own repository, from its origin remote. Not `gh repo view`: inside a fork that names the
+# upstream repository, where the secrets must never go.
+origin_url=$(git remote get-url origin)
+repo=$(printf '%s\n' "$origin_url" | sed -E 's#^(https://github\.com/|git@github\.com:)##; s#\.git$##')
+case "$repo" in
+  */*) ;;
+  *) echo "setup-keys: cannot read the repository from origin ($origin_url)" >&2; exit 2 ;;
+esac
+if [ "$repo" = Niko1221/Strata ]; then
+  echo "setup-keys: origin is the upstream repository; run this in a Codespace of your own fork" >&2; exit 2
+fi
+echo "setup-keys: this stores the keys as secrets of $repo"
+read -r -p "setup-keys: is $repo your Deepcore repository? [y/N] " answer
+case "$answer" in y|Y|yes) ;; *) echo "setup-keys: stopped, nothing was made" >&2; exit 1 ;; esac
+gh repo set-default "$repo" >/dev/null 2>&1 || true
 # A Codespace's built-in token cannot write secrets. Log in as yourself once (a browser code), then go on.
 if ! gh secret list --repo "$repo" >/dev/null 2>&1; then
   echo "setup-keys: GitHub needs you to log in once so this script may store secrets in $repo."
