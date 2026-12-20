@@ -33,12 +33,12 @@ export const blockedByPolicy = reason => /application control policy|\b(?:4551|4
 /** The error text of an update job whose app came back as the version it started from. `record` is readShellFailure's answer (or null). */
 export function notFinishedText(job, record) {
   const to = job.appUpdateTo ?? 'the new version';
-  const tail = ` Try Update again, or download the installer from the Strata release page (${RELEASES}).`;
+  const tail = ` Try Update again, or download the installer from the Deepcore release page (${RELEASES}).`;
   if (record) {
     const policy = blockedByPolicy(record.reason)
-      ? ' Strata’s installer is not code-signed, and a policy on this PC (Smart App Control, App Control for Business or AppLocker) does not allow unsigned programs. Allow the installer in that policy, or install the new version from the release page by hand.'
+      ? ' Deepcore’s installer is not code-signed, and a policy on this PC (Smart App Control, App Control for Business or AppLocker) does not allow unsigned programs. Allow the installer in that policy, or install the new version from the release page by hand.'
       : '';
-    return `The update to ${to} did not finish: Windows would not start the installer, so Strata is still ${job.appUpdateFrom}. Reason: ${record.reason}.${policy}${tail}`;
+    return `The update to ${to} did not finish: Windows would not start the installer, so Deepcore is still ${job.appUpdateFrom}. Reason: ${record.reason}.${policy}${tail}`;
   }
   return `The update to ${to} did not finish: the app closed for the installer, but the old version ${job.appUpdateFrom} started again. `
     + 'The reason is in the log: Settings, Save logs, the line that starts with "[shell] app update:" (a Windows error number is at the end of it).' + tail;

@@ -15,7 +15,7 @@ import { Icon } from './ui';
  * Shows a clean icon + text button when an update is waiting (`Update available`). Clicking starts
  * downloading in the background while the loaded model and open chat continue normally; once ready,
  * the host snapshots the loaded model configuration, pauses agents, unloads the model, installs the
- * update, restarts Strata, and restores the exact model configuration and open chat/window.
+ * update, restarts Deepcore, and restores the exact model configuration and open chat/window.
  */
 export function SidebarUpdateCard({ collapsed }: { collapsed: boolean }) {
   const [paused, setPaused] = useState(false);

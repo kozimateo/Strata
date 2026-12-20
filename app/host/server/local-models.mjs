@@ -33,7 +33,7 @@ export function inspectLocalModel(input){
   try{selected=readGGUF(file);}catch{throw new Error('The first shard is missing or invalid. Keep all model shards in the same folder.');}
  }
  const m=selected.metadata,arch=m['general.architecture'];
- if(!ARCHITECTURES.has(arch))throw new Error(`The declared architecture ${clean(arch)||'(missing)'} is not supported by this importer. This model type isn’t supported by the Strata engine; add it as a Custom model API (llama-server) instead.`);
+ if(!ARCHITECTURES.has(arch))throw new Error(`The declared architecture ${clean(arch)||'(missing)'} is not supported by this importer. This model type isn’t supported by the Deepcore engine; add it as a Custom model API (llama-server) instead.`);
  if(m['general.type']&&m['general.type']!=='model')throw new Error('This is an adapter or auxiliary file. Choose the full model GGUF.');
  if(!m['tokenizer.ggml.model']||!m['tokenizer.ggml.tokens']?.count)throw new Error('This GGUF does not include its tokenizer. Choose the full model, not an adapter. A picture reader (mmproj) goes next to its model, not in its place.');
  const integer=(key,min,max,engineDefault)=>{const value=m[key];if(value===undefined&&engineDefault!==undefined&&ENGINE_ARCHITECTURES.has(arch))return engineDefault;if(!Number.isInteger(value)||value<min||value>max)throw new Error(`Missing or invalid ${key} metadata. This model cannot be configured safely.`);return value;};
@@ -65,7 +65,7 @@ export function customLabel(value){
 /** A local .strata file: only its 8-byte magic and its size are read (no tensor parse; Strata's engine reads the manifest when it loads). */
 function inspectStrataFile(file){
  const stat=statSync(file);if(!stat.isFile())throw new Error('Select the model’s .strata file, rather than its folder.');
- if(/vision|engram/i.test(basename(file)))throw new Error('This is a picture reader or helper shard, not a model. Choose the model’s own .strata file; Strata finds helper files next to it.');
+ if(/vision|engram/i.test(basename(file)))throw new Error('This is a picture reader or helper shard, not a model. Choose the model’s own .strata file; Deepcore finds helper files next to it.');
  accessSync(file,constants.R_OK);
  if(stat.size<STRATA_MIN_BYTES)throw new Error('This .strata file is empty or cut short.');
  const head=Buffer.alloc(STRATA_MAGIC.length),fd=openSync(file,'r');try{readSync(fd,head,0,head.length,0);}finally{closeSync(fd);}

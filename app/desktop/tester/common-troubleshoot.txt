@@ -10,7 +10,7 @@ IF IT DOES NOT START
       ./@APPIMAGE@ --appimage-extract-and-run
 * The app window does not open, or it closes by itself. This build does not give up: Strata keeps running and opens in your web
   browser instead ("browser mode"). You will see a notification and, in a terminal, this line:
-      Strata opened in your browser because the app window couldn't start on this computer.
+      Deepcore opened in your browser because the app window couldn't start on this computer.
   The terminal also says  "The app window crashed (signal 11 ...)"  and where the crash log is. Everything works in the browser tab except
   updating the app itself (see BROWSER MODE below). Please tell us it happened, with your Linux, desktop and graphics driver, and run
       ./@APPIMAGE@ --save-logs

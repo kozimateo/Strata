@@ -7,7 +7,7 @@
  *
  *   mode 'window'   the app window shows the page; the window process registers the app updater here (Tauri's signed updater).
  *   mode 'browser'  an ordinary browser tab shows the page. There is no window process, so the app cannot update itself, and
- *                   closing the tab does not stop the engine: the menu has "Quit Strata" (POST /api/app/quit) and the command
+ *                   closing the tab does not stop the engine: the menu has "Quit Deepcore" (POST /api/app/quit) and the command
  *                   line has `--quit`.
  *   mode null       not started by the app (the host run by hand, a test, a source checkout): nothing here applies.
  *
@@ -25,7 +25,7 @@ import { createAppUpdater } from './app-updater.mjs';
 import { APP_UPDATER_NOT_READY } from './update-messages.mjs';
 
 export const APP_UPDATE_UNAVAILABLE = 'app-update-unavailable';
-export const BROWSER_UPDATE_MESSAGE = "The Strata app itself can't be updated in browser mode. Start Strata from its icon, without --browser, to update it.";
+export const BROWSER_UPDATE_MESSAGE = "The Deepcore app itself can't be updated in browser mode. Start Deepcore from its icon, without --browser, to update it.";
 const BRIDGE_URL = /^http:\/\/127\.0\.0\.1:\d+$/;
 const MODES = new Set(['window', 'browser']);
 
@@ -103,9 +103,9 @@ export function createAppUi({ env = process.env, shutdown = () => {}, open = ope
       if (notice) void notify(notice);
       return { mode, reason, opened };
     },
-    /** The "Quit Strata" menu entry: only in browser mode, where closing the tab leaves the engine running. */
+    /** The "Quit Deepcore" menu entry: only in browser mode, where closing the tab leaves the engine running. */
     quit() {
-      if (mode !== 'browser') return { ok: false, status: 409, error: 'Close the Strata window to quit.' };
+      if (mode !== 'browser') return { ok: false, status: 409, error: 'Close the Deepcore window to quit.' };
       setImmediate(() => void shutdown());
       return { ok: true, status: 202 };
     },

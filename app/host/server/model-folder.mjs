@@ -3,7 +3,7 @@
  *
  * - A drive on its own (D:\ or /) is never filled with model files: it becomes D:\Strata (the data folder) and D:\Strata\Models (the
  *   model library), which the person is told.
- * - The data folder is the person's own choice, so it is written into the settings file Strata Control reads (`data_dir`). Control's
+ * - The data folder is the person's own choice, so it is written into the settings file Deepcore Control reads (`data_dir`). Control's
  *   installer accepts a data folder that is that setting, whatever the folder is called; for a folder it has not been told about it wants a
  *   name starting with "Strata" (a rule against an AI tool filling an arbitrary folder, tools/strata_mcp.py check_data_dir).
  * - The link that makes `<data>/models` and `<data>/Models` one folder is only needed where the file system tells them apart; where it cannot be
@@ -35,7 +35,7 @@ export function libraryFolderFromPick(picked) {
 /** Make a folder the person asked for; a refusal of the disk is said in words. */
 export function makeFolder(path) {
   try { mkdirSync(path, { recursive: true }); }
-  catch (error) { throw new Error(`Strata could not create ${path} (${error.code === 'EACCES' || error.code === 'EPERM' ? 'access was denied' : error.code === 'ENOSPC' ? 'the drive is full' : error.message}). Choose another folder.`); }
+  catch (error) { throw new Error(`Deepcore could not create ${path} (${error.code === 'EACCES' || error.code === 'EPERM' ? 'access was denied' : error.code === 'ENOSPC' ? 'the drive is full' : error.message}). Choose another folder.`); }
   return path;
 }
 

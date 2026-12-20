@@ -1,5 +1,5 @@
 /**
- * Custom builds: the person's own compatible fine-tunes, merges and quantizations of a model Strata's engines already run, kept in place
+ * Custom builds: the person's own compatible fine-tunes, merges and quantizations of a model Deepcore's engines already run, kept in place
  * (.strata or .gguf files on their own disk). Control writes one run config per build (`strata-<family>-custom-<name>.json`, with `custom: true`);
  * this file turns those installed rows into versions of their parent model, so they are listed beside the official builds and are picked the same way.
  * Pure logic only (no screen code): the cleaning of the name, the choice of group and the size figures.
@@ -23,7 +23,7 @@ export interface CustomRow {
 /** The display groups the Models screen shows (native-catalog.ts), by the id of the group. */
 export type CustomGroup = 'qwen3.8' | 'qwen3.6' | 'ornith' | 'hy4-flash' | 'inkling-2-mini' | 'qwen4-35b-a3b' | 'ling-3.2-air' | 'nemochonk';
 
-/** Which display group a setup family belongs to; undefined for a family Strata does not run as a custom build. */
+/** Which display group a setup family belongs to; undefined for a family Deepcore does not run as a custom build. */
 export function customGroupOf(baseFamily: string | undefined | null): CustomGroup | undefined {
   const f = String(baseFamily ?? '').toLowerCase();
   if (!f) return undefined;
@@ -94,7 +94,7 @@ export function customVersion<T extends NativeSize & { sourceFamily?: string }>(
 
 /**
  * The display groups with every installed custom build added to its parent model, after the official builds. Groups are never changed in place.
- * A custom build whose family is not one Strata runs is left out; a group that has no entry yet (Ornith with nothing offered) is made.
+ * A custom build whose family is not one Deepcore runs is left out; a group that has no entry yet (Ornith with nothing offered) is made.
  */
 export function withCustomBuilds<S extends NativeSize & { sourceFamily?: string }, G extends { family: string; title: string; sizes: S[]; images?: boolean; about?: string; experimental?: boolean }>(groups: G[], rows: readonly CustomRow[] | null | undefined): G[] {
   const custom = (rows ?? []).filter(r => r?.custom === true && typeof r.model === 'string' && r.model);

@@ -240,7 +240,7 @@ test('the move is refused for a model the row does not say moves, and for a Cont
     await g.native.refresh(true);
     const job = await finish(g.native, moveInstall(g).id);
     assert.equal(job.state, 'error');
-    assert.match(job.error, /installed Strata app/);
+    assert.match(job.error, /installed Deepcore app/);
   } finally { await g.native.close(); g.cleanup(); }
 });
 

@@ -18,7 +18,7 @@ export interface FirstRunInfo {
     gpus: { name: string; vramGb: number | null }[];
     driver?: string | null;
     offer?: { version: string; bytes: number; variant: string; backend: string | null };
-    /** A newer Strata Control in the same feed: the Download takes it too (the Arc fix of 0.2.13.1 came this way). */
+    /** A newer Deepcore Control in the same feed: the Download takes it too (the Arc fix of 0.2.13.1 came this way). */
     control?: { version: string; bytes: number } | null;
     message?: string | null;
     reasons?: string[];
@@ -27,8 +27,8 @@ export interface FirstRunInfo {
 }
 
 export const mb = megabytes;
-/** After the size when the download also brings the newer Strata Control (owner-approved wording, 11-09). */
-export const WITH_CONTROL = " (with the Strata setup update)";
+/** After the size when the download also brings the newer Deepcore Control (owner-approved wording, 11-09). */
+export const WITH_CONTROL = " (with the Deepcore setup update)";
 
 /** Shape of `/api/control/status` used to decide whether the first-run engine card should appear. */
 export interface ControlStatusEngine {
@@ -180,30 +180,30 @@ export function EngineFirstRun({ onDone }: { onDone: () => void }) {
     else if (running) {
         body = <><div className="onboard-welcome-copy"><h1 tabIndex={-1} data-initial-focus>{tr("Downloading the engine")}</h1>
             <p>{bytes && job?.result?.install?.download ? `${doneMb} of ${mb(bytes)} MB${eta ? ' · ' + eta : ''}` : tr(job?.summary ?? 'Starting…')}</p></div>
-            <div className="onboard-error" style={{ maxWidth: 520, margin: '0 auto', width: '100%' }}><Bar value={percent} label="Downloading the engine"/><p className="small muted" style={{ textAlign: 'center' }}>{tr("You can close Strata; it continues where it stopped.")}</p></div></>;
+            <div className="onboard-error" style={{ maxWidth: 520, margin: '0 auto', width: '100%' }}><Bar value={percent} label="Downloading the engine"/><p className="small muted" style={{ textAlign: 'center' }}>{tr("You can close Deepcore; it continues where it stopped.")}</p></div></>;
     }
     else if (!info) {
-        body = <div className="onboard-welcome-copy"><h1 tabIndex={-1} data-initial-focus>{tr("Welcome to Strata")}</h1><p role="status">{tr("Looking at your graphics card…")}</p></div>;
+        body = <div className="onboard-welcome-copy"><h1 tabIndex={-1} data-initial-focus>{tr("Welcome to Deepcore")}</h1><p role="status">{tr("Looking at your graphics card…")}</p></div>;
     }
     else {
         const card = gpuLine(info);
-        const found = card ? <p>{tr("Strata found your graphics card:")}<br/><strong>{card}</strong>{cards > 1 ? <><br/><span className="small muted">{tr("{0} cards found. Strata uses the first one for the engine; change it later in Settings.", [cards])}</span></> : null}</p>
-            : <p>{tr("Strata did not recognise a supported graphics card.")}</p>;
+        const found = card ? <p>{tr("Deepcore found your graphics card:")}<br/><strong>{card}</strong>{cards > 1 ? <><br/><span className="small muted">{tr("{0} cards found. Deepcore uses the first one for the engine; change it later in Settings.", [cards])}</span></> : null}</p>
+            : <p>{tr("Deepcore did not recognise a supported graphics card.")}</p>;
         let main, actions;
         const withoutEngine = <button type="button" className="onboard-continue-anyway" onClick={onDone}>{tr("Continue without an engine")}</button>;
         if (info.status === 'offer' && info.offer) {
-            main = <>{found}<p>{tr("To run models on it, Strata needs one download:")}<br/><strong>{tr("The engine for this card")}: {mb(info.offer.bytes + (info.control?.bytes ?? 0))} MB{info.control ? tr(WITH_CONTROL) : null}</strong></p>
+            main = <>{found}<p>{tr("To run models on it, Deepcore needs one download:")}<br/><strong>{tr("The engine for this card")}: {mb(info.offer.bytes + (info.control?.bytes ?? 0))} MB{info.control ? tr(WITH_CONTROL) : null}</strong></p>
                 {info.freeBytes !== undefined && info.freeBytes < info.offer.bytes * 2.5 ? <p className="small inline-error">{tr("The engine needs about {0} GB of free space on this drive and only {1} GB is free. Free some space, then continue.", [Math.ceil(info.offer.bytes * 2.5 / 1e9), (info.freeBytes / 1e9).toFixed(1)])}</p> : null}
-                <p className="small muted">{tr("It comes from Strata’s own update server and is checked before it is used. Your models and chats are never touched by it.")}</p></>;
+                <p className="small muted">{tr("It comes from Deepcore’s own update server and is checked before it is used. Your models and chats are never touched by it.")}</p></>;
             actions = <><Btn variant="primary" disabled={busy} onClick={() => void start()}>{tr(failed ? 'Continue' : 'Download the engine')}</Btn>{pick("I already have the file…")}</>;
         }
         else if (info.status === 'offline') {
-            main = <>{found}<p>{tr("Strata could not reach github.com. Check your connection and try again, or download the engine file on another PC and choose it here.")}</p></>;
+            main = <>{found}<p>{tr("Deepcore could not reach github.com. Check your connection and try again, or download the engine file on another PC and choose it here.")}</p></>;
             actions = <><Btn variant="primary" disabled={busy} onClick={look}>{tr("Try again")}</Btn>{pick("Choose a downloaded file…")}{withoutEngine}</>;
         }
         else if (info.status === 'error') {
             // The list could not be read (not "no internet", which has its own card above): a first run is not an update, so no word of updates or Settings; the raw reason stays behind Details.
-            main = <>{found}<p>{tr("Strata couldn’t read its download list, so it can’t pick an engine yet. Press Try again, or choose another way below.")}</p>{info.details ? <details className="error-detail"><summary className="small">{tr('Details')}</summary><pre className="small muted">{info.details}</pre></details> : null}</>;
+            main = <>{found}<p>{tr("Deepcore couldn’t read its download list, so it can’t pick an engine yet. Press Try again, or choose another way below.")}</p>{info.details ? <details className="error-detail"><summary className="small">{tr('Details')}</summary><pre className="small muted">{info.details}</pre></details> : null}</>;
             actions = <><Btn variant="primary" disabled={busy} onClick={look}>{tr("Try again")}</Btn>{pick("Choose a downloaded file…")}{withoutEngine}</>;
         }
         else if (info.status === 'wrong-make') {
@@ -212,19 +212,19 @@ export function EngineFirstRun({ onDone }: { onDone: () => void }) {
         }
         else if (intelProcessorGraphics(info.gpus) && (info.status === 'none' || info.status === 'unavailable')) {
             // Intel graphics built into the processor: no Windows package is built for it. One plain sentence, not a line for every package of the list (QA0234 GHV-N-10030).
-            main = <>{found}<p>{tr("This Intel graphics built into the processor isn’t supported on Windows yet. Strata’s Windows Intel engine runs on Arc Pro B70 / B65.")}</p></>;
+            main = <>{found}<p>{tr("This Intel graphics built into the processor isn’t supported on Windows yet. Deepcore’s Windows Intel engine runs on Arc Pro B70 / B65.")}</p></>;
             actions = <><Btn variant="primary" disabled={busy} onClick={look}>{tr("Try again")}</Btn>{pick("Choose a downloaded file…")}<button type="button" className="onboard-continue-anyway" onClick={onDone}>{tr("Continue without an engine")}</button></>;
         }
         else {
-            main = <>{found}<p>{tr("Strata can’t pick an engine for this PC from its update list.")}</p>{info.message ? <p className="small muted">{info.message}</p> : null}{(info.reasons ?? []).length ? <ul className="small muted" style={{ textAlign: 'left', display: 'inline-block' }}>{(info.reasons ?? []).map(r => <li key={r}>{r}</li>)}</ul> : null}</>;
+            main = <>{found}<p>{tr("Deepcore can’t pick an engine for this PC from its update list.")}</p>{info.message ? <p className="small muted">{info.message}</p> : null}{(info.reasons ?? []).length ? <ul className="small muted" style={{ textAlign: 'left', display: 'inline-block' }}>{(info.reasons ?? []).map(r => <li key={r}>{r}</li>)}</ul> : null}</>;
             actions = <><Btn variant="primary" disabled={busy} onClick={look}>{tr("Try again")}</Btn>{pick("Choose a downloaded file…")}<button type="button" className="onboard-continue-anyway" onClick={onDone}>{tr("Continue without an engine")}</button></>;
         }
-        body = <><div className="onboard-welcome-copy"><h1 tabIndex={-1} data-initial-focus>{tr("Welcome to Strata")}</h1>{main}</div>
+        body = <><div className="onboard-welcome-copy"><h1 tabIndex={-1} data-initial-focus>{tr("Welcome to Deepcore")}</h1>{main}</div>
             {failed ? <div className="onboard-error" style={{ maxWidth: 560, margin: '0 auto' }}><p role="alert" className="small inline-error">{job?.error ?? job?.summary}</p>
                 {job?.details ? <details className="error-detail"><summary className="small">{tr('Details')}</summary><pre className="small muted">{job.details}</pre></details> : null}
                 <p className="small muted">{percent >= 100 ? tr("The file was downloaded. Continue tries the install again.") : tr("The download stopped. Continue picks it up where it stopped.")}</p></div> : null}
             {problem ? <div className="onboard-error" style={{ maxWidth: 560, margin: '0 auto' }}><p role="alert" className="small inline-error">{problem}</p></div> : null}
-            <footer className="onboard-footer onboard-footer--welcome">{actions}<button type="button" className="onboard-continue-anyway" disabled={busy || running} onClick={() => void connectOnlyClick()}>{tr("Only connect to Strata on another computer")}</button><small>{tr("Nothing is downloaded. You can add the engine later from the Models page.")}</small></footer></>;
+            <footer className="onboard-footer onboard-footer--welcome">{actions}<button type="button" className="onboard-continue-anyway" disabled={busy || running} onClick={() => void connectOnlyClick()}>{tr("Only connect to Deepcore on another computer")}</button><small>{tr("Nothing is downloaded. You can add the engine later from the Models page.")}</small></footer></>;
     }
     return <div className="setup guided-onboarding" data-step="engine">{hidden}<header className="onboard-header"><Brand variant="lockup" height={22}/><FirstRunLanguage/></header>{body}</div>;
 }

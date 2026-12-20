@@ -3,8 +3,8 @@ import { tr } from '../lib/i18n';
 import { Btn, Dialog } from './ui';
 
 /**
- * Browser mode only (the app window could not start, or the person asked for `--browser`): closing the tab does not stop Strata or
- * its engine, so the menu has "Quit Strata". The host refuses the request in the app window, where closing the window quits.
+ * Browser mode only (the app window could not start, or the person asked for `--browser`): closing the tab does not stop Deepcore or
+ * its engine, so the menu has "Quit Deepcore". The host refuses the request in the app window, where closing the window quits.
  */
 export function QuitStrataDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [state, setState] = useState<'ask' | 'stopping' | 'stopped' | 'failed'>('ask');
@@ -18,12 +18,12 @@ export function QuitStrataDialog({ open, onClose }: { open: boolean; onClose: ()
     } catch { setState('failed'); }
   }
   const stopped = state === 'stopped';
-  return <Dialog open={open} compact title={tr(stopped ? "Strata has stopped" : "Quit Strata?")} onClose={state === 'stopping' ? () => {} : onClose}
-    actions={stopped ? undefined : <><Btn onClick={onClose} disabled={state === 'stopping'}>{tr("Cancel")}</Btn><Btn variant="primary" disabled={state === 'stopping'} onClick={() => void quit()}>{tr(state === 'stopping' ? "Quitting…" : "Quit Strata")}</Btn></>}>
+  return <Dialog open={open} compact title={tr(stopped ? "Deepcore has stopped" : "Quit Deepcore?")} onClose={state === 'stopping' ? () => {} : onClose}
+    actions={stopped ? undefined : <><Btn onClick={onClose} disabled={state === 'stopping'}>{tr("Cancel")}</Btn><Btn variant="primary" disabled={state === 'stopping'} onClick={() => void quit()}>{tr(state === 'stopping' ? "Quitting…" : "Quit Deepcore")}</Btn></>}>
     <p className="small" role="status">{tr(stopped
-      ? "Strata has stopped. You can close this tab. To use it again, start Strata from its icon."
+      ? "Deepcore has stopped. You can close this tab. To use it again, start Deepcore from its icon."
       : state === 'failed'
-        ? "Strata could not be stopped from here. Run the app with --quit in a terminal, or try again."
-        : "This stops the model and ends Strata. Your chats and files stay as they are. Closing the browser tab alone would leave Strata running.")}</p>
+        ? "Deepcore could not be stopped from here. Run the app with --quit in a terminal, or try again."
+        : "This stops the model and ends Deepcore. Your chats and files stay as they are. Closing the browser tab alone would leave Deepcore running.")}</p>
   </Dialog>;
 }

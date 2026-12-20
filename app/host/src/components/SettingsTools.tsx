@@ -148,7 +148,7 @@ export function SettingsTools({ preview }: { preview?: ToolsState }) {
         <Field label={tr('Where results come from')} hint={tr(keyed ? 'Searches use your own account with this service.' : 'Results come from DuckDuckGo, or from Bing when DuckDuckGo is busy. You do not need an account or a key.')}>
           <Select ariaLabel={tr('Where results come from')} value={state.search.provider} options={SEARCH_CHOICES} onChange={value => { setKey(''); void save({ search: { provider: value } }); }} />
         </Field>
-        {keyed ? <Field label={tr('Your key')} hint={tr(state.search.keySet ? 'A key is saved on this computer. Enter a new one to replace it.' : 'Saved on this computer only. Strata never shows it again.')}>
+        {keyed ? <Field label={tr('Your key')} hint={tr(state.search.keySet ? 'A key is saved on this computer. Enter a new one to replace it.' : 'Saved on this computer only. Deepcore never shows it again.')}>
           <div className="row">
             <input className="st-input" style={{ width: 190 }} type="password" aria-label={tr('Your key')} autoComplete="new-password" spellCheck={false} placeholder={tr(state.search.keySet ? 'Leave blank to keep the saved key' : 'Paste your key')} value={key} onChange={e => setKey(e.target.value)} />
             <Btn size="sm" disabled={busy || !key.trim()} onClick={() => { void save({ search: { provider: state.search.provider, key: key.trim() } }); setKey(''); pushToast('success', tr('Key saved')); }}>{tr('Save key')}</Btn>
@@ -181,7 +181,7 @@ export function SettingsTools({ preview }: { preview?: ToolsState }) {
 
     <section className="settings-section">
       <h2 className="h4" style={{ marginBottom: 10 }}>{tr('Blocked folders')}</h2>
-      <p className="small muted" style={{ marginBottom: 10 }}>{tr('Strata refuses any request from the assistant that names a file or folder inside these folders, in every mode, until you remove them here. A program the assistant starts could still reach them without naming them, because Strata doesn\'t change Windows permissions.')}</p>
+      <p className="small muted" style={{ marginBottom: 10 }}>{tr('Deepcore refuses any request from the assistant that names a file or folder inside these folders, in every mode, until you remove them here. A program the assistant starts could still reach them without naming them, because Deepcore doesn\'t change Windows permissions.')}</p>
       <div className="st-card st-card--flush">
         {blockedList.length ? blockedList.map(f => <Field key={f} label={<code className="blocked-folder">{f}</code>}>
           <Btn size="sm" disabled={busy} onClick={() => void save({ blockedFolders: { remove: f } })}>{tr('Remove')}</Btn>

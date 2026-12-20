@@ -168,16 +168,16 @@ pub fn clean_text(text: &str, max: usize) -> String {
 /// The tray menu: (open, quit, tooltip), in the app's language.
 pub fn tray_labels(language: &str) -> (&'static str, &'static str, &'static str) {
     match language {
-        "zh" => ("打开 Strata", "退出 Strata", "Strata"),
-        "ja" => ("Strata を開く", "Strata を終了", "Strata"),
-        "de" => ("Strata öffnen", "Strata beenden", "Strata"),
-        "fr" => ("Ouvrir Strata", "Quitter Strata", "Strata"),
-        "es" => ("Abrir Strata", "Salir de Strata", "Strata"),
-        "ru" => ("Открыть Strata", "Выйти из Strata", "Strata"),
-        "pt" => ("Abrir o Strata", "Sair do Strata", "Strata"),
-        "ko" => ("Strata 열기", "Strata 종료", "Strata"),
-        "he" => ("פתיחת Strata", "יציאה מ-Strata", "Strata"),
-        _ => ("Open Strata", "Quit Strata", "Strata"),
+        "zh" => ("打开 Deepcore", "退出 Deepcore", "Deepcore"),
+        "ja" => ("Deepcore を開く", "Deepcore を終了", "Deepcore"),
+        "de" => ("Deepcore öffnen", "Deepcore beenden", "Deepcore"),
+        "fr" => ("Ouvrir Deepcore", "Quitter Deepcore", "Deepcore"),
+        "es" => ("Abrir Deepcore", "Salir de Deepcore", "Deepcore"),
+        "ru" => ("Открыть Deepcore", "Выйти из Deepcore", "Deepcore"),
+        "pt" => ("Abrir o Deepcore", "Sair do Deepcore", "Deepcore"),
+        "ko" => ("Deepcore 열기", "Deepcore 종료", "Deepcore"),
+        "he" => ("פתיחת Deepcore", "יציאה מ-Deepcore", "Deepcore"),
+        _ => ("Open Deepcore", "Quit Deepcore", "Deepcore"),
     }
 }
 

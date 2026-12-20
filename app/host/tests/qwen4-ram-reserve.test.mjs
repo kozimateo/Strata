@@ -85,7 +85,7 @@ test('the words under the two buttons: Qwen4 and NemoChonk; every other family k
   assert.equal(screens.qwen4RamReserveHint('performance'), 'Keeps 2 GB of memory free for the system.');
   const tsx = src('src/components/NativeModels.tsx');
   assert.ok(tsx.includes('isQ4Selected || isNemoSelected ? qwen4RamReserveHint("work") : "Keeps 5-8 GB of memory free for other programs."'), 'the old words stay for the others');
-  assert.ok(tsx.includes('isQ4Selected || isNemoSelected ? qwen4RamReserveHint("performance") : "Give Strata priority"'));
+  assert.ok(tsx.includes('isQ4Selected || isNemoSelected ? qwen4RamReserveHint("performance") : "Give Deepcore priority"'));
   assert.ok(src('server/native-control.mjs').includes('qwen4RamReserveArgs(launch,args.resourceProfile,snapshot.hardware?.ram_gb,ramReserve().gib)'), 'applied at Load, with the person\'s reserve');
 });
 

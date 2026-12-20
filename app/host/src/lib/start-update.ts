@@ -3,7 +3,7 @@ import { flushSessions, getState } from './store';
 import { saveUiResumeSnapshot } from './ui-resume';
 
 /**
- * Start the one-click Strata update: the same job from the sidebar button and from Settings > Updates.
+ * Start the one-click Deepcore update: the same job from the sidebar button and from Settings > Updates.
  *
  * The host downloads the app update while the loaded model keeps serving, then pauses agents, stops the model, updates Control, installs the app
  * and restarts; the open chat and the model's settings are written first so the new start can restore them. Settings used to start a different,

@@ -52,7 +52,7 @@ test('the LAN share routes Responses POSTs through the host API and its key chec
   const headers = { ...json, authorization: `Bearer ${key}` };
   const response = await fetch(url, { ...post, headers });
   assert.equal(response.status, 503, 'the request reaches the Responses handler without a loaded model');
-  assert.match((await response.json()).error, /Load a native Strata model/);
+  assert.match((await response.json()).error, /Load a native Deepcore model/);
   assert.equal((await fetch(url, { ...post, headers: json })).status, 401);
   assert.equal((await fetch(url, { ...post, headers: { ...json, authorization: 'Bearer wrong-key' } })).status, 401);
   assert.equal((await fetch(url, { headers })).status, 404);

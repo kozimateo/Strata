@@ -62,14 +62,14 @@ test('folder browsing lists .strata and .gguf files and still hides other files'
   assert.equal(listing.entries.find(e => e.name === 'model.strata').kind, 'model');
 });
 
-test('GGUF files of Strata engine architectures (inkling2, inkling2_loop, hy4) are accepted; unrelated ones keep the Custom Model API guidance', t => {
+test('GGUF files of Deepcore engine architectures (inkling2, inkling2_loop, hy4) are accepted; unrelated ones keep the Custom Model API guidance', t => {
   const root = fixture(t);
   for (const arch of ['inkling2', 'inkling2_loop', 'hy4', 'hy4flash', 'qwen35moe', 'qwen4exp']) {
     const file = join(root, `${arch}.gguf`); ggufFixture(file, { arch });
     assert.equal(inspectLocalModel(file).variant.local.architecture, arch);
   }
   const clip = join(root, 'clip.gguf'); ggufFixture(clip, { arch: 'clip' });
-  assert.throws(() => inspectLocalModel(clip), /supported by the Strata engine; add it as a Custom model API \(llama-server\)/);
+  assert.throws(() => inspectLocalModel(clip), /supported by the Deepcore engine; add it as a Custom model API \(llama-server\)/);
 });
 
 test('removing a local reference keeps the person\'s .strata and .gguf files byte for byte', t => {
@@ -240,5 +240,5 @@ test('#8588: the model settings panel looks the build up in the catalog with the
   assert.match(panel, /nativeCatalogModels\(native\?\.catalog\?\.families \?\? \[\], native\?\.installed\?\.models\)/);
   assert.match(panel, /const ownQuant4 = isQwen4 && !withCustom\.some/);
   const { KNOWN_KEYS } = await import('../server/run-config-check.mjs');
-  for (const key of ['custom', 'display_name', 'base_family', 'base_model', 'custom_bytes', 'custom_source', 'own_gguf_dir', 'own_gguf_files']) assert.ok(KNOWN_KEYS.has(key), `${key} is a key Strata itself writes`);
+  for (const key of ['custom', 'display_name', 'base_family', 'base_model', 'custom_bytes', 'custom_source', 'own_gguf_dir', 'own_gguf_files']) assert.ok(KNOWN_KEYS.has(key), `${key} is a key Deepcore itself writes`);
 });

@@ -22,7 +22,7 @@ export const MARKER_TTL_MS = 30 * 60_000;
 /** The status line while the model is asked again (catalog key; guic family). */
 export const FIXING_STATUS = 'Asking the model to fix its tool call…';
 /** The sentence a turn ends with when the model wrote calls that could not run, twice in a row (catalog key; guic family). */
-export const END_NOTE = 'The model wrote tool calls that Strata could not run, twice in a row, so Strata stopped this turn. Nothing was run. Send your message again, or choose another model.';
+export const END_NOTE = 'The model wrote tool calls that Deepcore could not run, twice in a row, so Deepcore stopped this turn. Nothing was run. Send your message again, or choose another model.';
 
 /** The `delta` frame the turn ends with (the page shows it as the assistant's own line and translates it by `key`, as the turn guard's notes). */
 export function endNote() {

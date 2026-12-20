@@ -40,7 +40,7 @@ export function publishUpdateCheck(result: UpdateCheckResult, now: InstalledVers
   try { window.dispatchEvent(new Event(EVENT)); } catch { /* No window, nothing to refresh. */ }
 }
 
-/** True while a new Strata (app or Control) is waiting, from what the app already knows (see strataUpdateWaiting). Never touches the network. */
+/** True while a new Deepcore (app or Control) is waiting, from what the app already knows (see strataUpdateWaiting). Never touches the network. */
 export function useStrataUpdateWaiting(): boolean {
   // Narrow selector over useNative() kept state so GPU metrics ticks do not redraw SidebarUpdateCard.
   const appOffer = useNative(n => n?.engine?.updateAvailable?.app ?? '');

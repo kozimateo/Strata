@@ -61,7 +61,7 @@ export interface HydrateResult {
   /** The chat files the host has a name for but cannot read (a hand-edited file, a truncated one, a format from a later release).
    *  They have no entries to show, so the page lists the ids and lets the person delete one (#5421). */
   damaged: string[];
-  /** Chats saved by a newer Strata: shown with a note to update, never offered for deletion (#5421 review). */
+  /** Chats saved by a newer Deepcore: shown with a note to update, never offered for deletion (#5421 review). */
   newer: string[];
 }
 

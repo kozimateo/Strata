@@ -52,7 +52,7 @@ export function createRequestGuard({ port, bind, env = process.env, token = rand
     const name = hostName(host);
     if (name && (isLoopbackName(name) || allowedHosts.has(name))) return null;
     if (path.startsWith('/v1/') && ((allowDockerHost && isDockerHostName(name)) || allowV1Auth(req))) return null;
-    return { status: 403, message: 'Open the local Strata app to use host controls.', code: 'bad-host' };
+    return { status: 403, message: 'Open the local Deepcore app to use host controls.', code: 'bad-host' };
   }
 
   /** The origin header's own origin, or the reason it is not one ("null", an unreadable value). */
@@ -81,12 +81,12 @@ export function createRequestGuard({ port, bind, env = process.env, token = rand
     let kind = null;
     if (origin !== undefined) {
       kind = originKind(origin, req);
-      if (!kind) return { status: 403, message: 'Open the local Strata app to use host controls.', code: 'bad-origin' };
+      if (!kind) return { status: 403, message: 'Open the local Deepcore app to use host controls.', code: 'bad-origin' };
     }
-    if ((site === 'cross-site' || site === 'same-site') && kind !== 'dev') return { status: 403, message: 'Open the local Strata app to use host controls.', code: 'bad-site' };
+    if ((site === 'cross-site' || site === 'same-site') && kind !== 'dev') return { status: 403, message: 'Open the local Deepcore app to use host controls.', code: 'bad-site' };
     const changes = !['GET', 'HEAD', 'OPTIONS'].includes(method);
     const browser = origin !== undefined || site !== '';
-    if (changes && browser && kind !== 'dev' && !sameToken(req.headers?.[TOKEN_HEADER], token)) return { status: 403, message: 'Reload the Strata page and try again.', code: 'bad-token' };
+    if (changes && browser && kind !== 'dev' && !sameToken(req.headers?.[TOKEN_HEADER], token)) return { status: 403, message: 'Reload the Deepcore page and try again.', code: 'bad-token' };
     return null;
   }
 

@@ -117,18 +117,18 @@ test('the sidebar lists the damaged chat files under the workspaces, each with a
   assert.match(sidebar, /damaged\.map\(id => <div className="ws__session row" key=\{id\}>/, 'one row per damaged id');
   assert.match(sidebar, /\{id\}\.json/, 'the row names the file, not a chat title');
   assert.match(sidebar, /void deleteDamagedChat\(deleteDamagedId\);/, 'the confirm deletes the file on the host');
-  assert.match(sidebar, /tr\("Strata could not read these chat files\. You can delete them here\."\)/, 'one line says what the list is (coordinator wording 11-16)');
-  assert.match(sidebar, /<p>\{tr\("Strata could not read this chat file, so its messages are not shown\."\)\}<\/p><\/Dialog>/, 'the question before a delete says what the file is');
+  assert.match(sidebar, /tr\("Deepcore could not read these chat files\. You can delete them here\."\)/, 'one line says what the list is (coordinator wording 11-16)');
+  assert.match(sidebar, /<p>\{tr\("Deepcore could not read this chat file, so its messages are not shown\."\)\}<\/p><\/Dialog>/, 'the question before a delete says what the file is');
 });
 
 // GUI-1116 review (coordinator 11-16): a chat saved by a newer Strata is not damaged and is never offered for deletion; dmg09 says what
 // happened, so it is the toast after a delete.
-test('a chat of a newer Strata is shown with a note to update and never gets a Delete; the toast after a delete says what happened', { timeout: TEST_MS }, () => {
+test('a chat of a newer Deepcore is shown with a note to update and never gets a Delete; the toast after a delete says what happened', { timeout: TEST_MS }, () => {
   const sidebar = src('src/app/Sidebar.tsx');
   const row = /\{tr\(newer\.map\(id => <div className="ws__session row" key=\{`newer-\$\{id\}`\} data-newer-chat="">(.*?)<\/div>\)\)\}/.exec(sidebar);
   assert.ok(row, 'one row per newer chat');
   assert.match(row[1], /\{id\}\.json/);
-  assert.match(row[1], /tr\("This chat was saved by a newer version of Strata\. Update Strata to open it\."\)/);
+  assert.match(row[1], /tr\("This chat was saved by a newer version of Deepcore\. Update Deepcore to open it\."\)/);
   assert.ok(!/deleteDamagedId|setDeleteDamagedId|trash|button/i.test(row[1]), 'no Delete in a newer chat row');
   assert.ok(!/newer\.map[\s\S]{0,400}setDeleteDamagedId/.test(sidebar.slice(sidebar.indexOf('newer.map'), sidebar.indexOf('newer.map') + 600)));
   const store = src('src/lib/store.ts');

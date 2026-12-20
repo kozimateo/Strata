@@ -80,7 +80,7 @@ export const QWEN4_DEFAULT_EFFORT_MENU = 'High';   // the model's own default (q
 /** The saved-setting words of the same four levels, as the settings screen shows them (run config key "effort"). */
 export const QWEN4_EFFORT_CHOICES: { value: string; label: string }[] = [{ value: 'off', label: 'Off' }, { value: 'low', label: 'Low' }, { value: 'high', label: 'High' }, { value: 'xhigh', label: 'X-High' }];
 /** Which native-engine setting rows a model shows: the thinking default, the draft layer and the expert skip of Ling (`isLing`), the effort and the draft layer of Qwen4 (`isQwen4`), and Loop (2 steps) only
- *  for Qwen4 with Strata's own quantization (`ownQuant4`); every other row is shown to everyone. Every other family sees none of these. */
+ *  for Qwen4 with Deepcore's own quantization (`ownQuant4`); every other row is shown to everyone. Every other family sees none of these. */
 export function nativeFieldShown(id: string, who: { isLing: boolean; isQwen4: boolean; ownQuant4: boolean; isNemo?: boolean }): boolean {
   if (id === 'nemo_effort') return who.isNemo === true;        // NemoChonk-Nano-95B-A7B's Effort by default (low / high / max, Off); its draft layer reuses ling_mtp
   if (id === 'ling_mtp') return who.isLing || who.isNemo === true;

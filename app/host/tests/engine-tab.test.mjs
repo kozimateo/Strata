@@ -173,7 +173,7 @@ test('the engine catalogs: same keys and placeholders in nine languages, none st
     "The engine wasn't deleted. Nothing else was changed.",
     "The engine wasn't switched. Nothing was changed.",
     'Choose an engine from the list.',
-    'Engines can be switched and deleted in the installed Strata app.',
+    'Engines can be switched and deleted in the installed Deepcore app.',
     'A newer engine is already on this computer. Update switches to it; nothing is downloaded.',
   ]) {
     assert.ok(known.has(sentence), `not in the engine catalog: ${sentence}`);

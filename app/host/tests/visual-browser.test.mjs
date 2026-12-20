@@ -63,14 +63,14 @@ exec "$STRATA_TEST_BROWSER" "$@"
   }
 });
 
-test('validateBrowserTarget blocks cloud metadata, internal Strata ports, and outside-workspace file:// URLs', () => {
+test('validateBrowserTarget blocks cloud metadata, internal Deepcore ports, and outside-workspace file:// URLs', () => {
   const ws = mkdtempSync(join(tmpdir(), 'strata-vb-ws-'));
   const insideHtml = join(ws, 'index.html');
   writeFileSync(insideHtml, '<!doctype html><html><body>ok</body></html>', 'utf8');
   try {
     assert.throws(() => validateBrowserTarget('http://169.254.169.254/latest/meta-data'), /metadata/);
     assert.throws(() => validateBrowserTarget('http://127.0.0.1:18791/api/chats', { hostPort: 18791 }), /internal API/);
-    assert.throws(() => validateBrowserTarget('http://127.0.0.1:18500/v1/models', { hostPort: 18791, forbiddenPorts: [18500] }), /internal Strata engine/);
+    assert.throws(() => validateBrowserTarget('http://127.0.0.1:18500/v1/models', { hostPort: 18791, forbiddenPorts: [18500] }), /internal Deepcore engine/);
     assert.throws(() => validateBrowserTarget('javascript:alert(1)'), /Unsupported browser protocol/);
     assert.throws(() => validateBrowserTarget('file:///C:/Windows/win.ini', { workspacePath: ws }), /outside|not exist/i);
 

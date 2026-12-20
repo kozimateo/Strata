@@ -78,7 +78,7 @@ async function probeStrata(baseUrl) {
       .catch(() => null);
     return {
       kind: 'strata',
-      name: 'Strata engine',
+      name: 'Deepcore engine',
       baseUrl,
       models: (models?.data ?? []).map((m) => m.id).filter(Boolean),
       modelId: status.model ?? null,
@@ -109,7 +109,7 @@ export async function detectBackend({ force = false } = {}) {
     const status = supervisor.status();
     backend = {
       kind: 'engine',
-      name: 'Strata engine · llama.cpp',
+      name: 'Deepcore engine · llama.cpp',
       baseUrl: `http://127.0.0.1:${status.port}/v1`,
       models: status.modelId ? [status.modelId] : [],
     };
@@ -143,12 +143,12 @@ export async function detectBackend({ force = false } = {}) {
   if (requiresRealEngine()) {
     backend = {
       kind: 'unavailable',
-      name: 'No Strata engine',
+      name: 'No Deepcore engine',
       baseUrl: null,
       models: [],
       error:
-        `No Strata engine answered at ${strataUrl()} and no supervised engine is running. ` +
-        'Start Strata (or load a model) and retry. Simulated output is disabled in this build.',
+        `No Deepcore engine answered at ${strataUrl()} and no supervised engine is running. ` +
+        'Start Deepcore (or load a model) and retry. Simulated output is disabled in this build.',
     };
     checkedAt = Date.now();
     return backend;
@@ -156,7 +156,7 @@ export async function detectBackend({ force = false } = {}) {
 
   backend = {
     kind: 'demo',
-    name: 'Strata demo engine',
+    name: 'Deepcore demo engine',
     baseUrl: null,
     models: [],
     binary: null,
@@ -172,7 +172,7 @@ export function currentBackend() {
     const status = supervisor.status();
     return {
       kind: 'engine',
-      name: 'Strata engine · llama.cpp',
+      name: 'Deepcore engine · llama.cpp',
       baseUrl: `http://127.0.0.1:${status.port}/v1`,
       models: status.modelId ? [status.modelId] : [],
     };
@@ -241,7 +241,7 @@ export async function streamChat({ message, history = [], systemPrompt = '', mod
 
   if (be.kind === 'unavailable') {
     // Fail loudly and specifically. This is a real, non-simulated error path.
-    throw new Error(be.error ?? 'No Strata engine is available.');
+    throw new Error(be.error ?? 'No Deepcore engine is available.');
   }
 
   return demoCompletion({ message, modelLabel, onFrame, signal, engine, candidates });
@@ -540,12 +540,12 @@ async function demoCompletion({ message, modelLabel, onFrame, signal, engine, ca
 
 /**
  * The start-up line "inference · ...". The worker that serves a model is only running once a model is loaded, so on a restart nothing answers
- * at the worker's address even though the engine is installed and usable; the line says that instead of "No Strata engine".
+ * at the worker's address even though the engine is installed and usable; the line says that instead of "No Deepcore engine".
  * `engine` is Control's answer (null when there is no Control, as in a source checkout).
  */
 export function inferenceLine({ backend, engine = null, settled = true }) {
   if (!settled) return 'unpacking the bundled engine… (about a minute the first time)';
-  if (backend?.kind !== 'unavailable' || !engine) return backend?.name ?? 'No Strata engine';
-  if (engine.usable) return `Strata engine${engine.engine?.version ? ' ' + engine.engine.version : ''} is installed; no model is loaded yet`;
-  return engine.notice ? `No Strata engine for this PC. ${engine.notice}` : backend.name;
+  if (backend?.kind !== 'unavailable' || !engine) return backend?.name ?? 'No Deepcore engine';
+  if (engine.usable) return `Deepcore engine${engine.engine?.version ? ' ' + engine.engine.version : ''} is installed; no model is loaded yet`;
+  return engine.notice ? `No Deepcore engine for this PC. ${engine.notice}` : backend.name;
 }

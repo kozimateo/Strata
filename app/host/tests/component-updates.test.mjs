@@ -117,7 +117,7 @@ test('the Settings check says so, in plain words, when the own update check of t
   assert.match(nothing.strata.details, /error decoding response body/);
   const withControl = await checkComponentUpdates({ control: feed({ installed: '0.2.5', offered: '0.2.6', status: 'available' }), appUpdater: failing, appVersion: '0.2.5' });
   assert.equal(withControl.strata.status, 'available');
-  assert.match(withControl.strata.message, /new version of Strata is available.*couldn't check for a new version of the app itself/s);
+  assert.match(withControl.strata.message, /new version of Deepcore is available.*couldn't check for a new version of the app itself/s);
   assert.match(withControl.strata.details, /decoding/);
   const fine = await checkComponentUpdates({ control: feed(), appUpdater: { check: async () => ({ available: false }) }, appVersion: '0.2.5' });
   assert.equal(fine.strata.status, 'current');
@@ -133,7 +133,7 @@ test('a signed feed with no app for this platform leaves Control updates availab
   const held = await checkComponentUpdates({ control: make('current'), appUpdater, appVersion: '0.2.28' });
   assert.equal(held.strata.status, 'no-releases');
   assert.equal(held.strata.canInstall, false);
-  assert.match(held.strata.message, /no Strata app update/i);
+  assert.match(held.strata.message, /no Deepcore app update/i);
   const withControl = await checkComponentUpdates({ control: make('available'), appUpdater, appVersion: '0.2.28' });
   assert.equal(withControl.strata.status, 'available');
   assert.equal(withControl.strata.latestVersion, '0.1.77');
@@ -176,7 +176,7 @@ test('the Settings update check maps the feed to the existing result shape', asy
   result = await checkComponentUpdates({ control: make(report()), appUpdater, appVersion: '0.1.0' });
   assert.equal(result.strata.status, 'available');
   assert.equal(result.strata.latestVersion, '0.2.0');
-  assert.match(result.strata.message, /new version of Strata is available\. Faster starts/);
+  assert.match(result.strata.message, /new version of Deepcore is available\. Faster starts/);
 });
 
 test('Settings offers one engine update for the installed model engines Control can update', async () => {
@@ -370,7 +370,7 @@ test('an unconfirmed pause blocks both the Control update and the app installer'
   } finally { await f.native.close(); f.cleanup(); }
 });
 
-test('packaged: "Update Strata" updates Control through the feed, then the app through the shell', async () => {
+test('packaged: "Update Deepcore" updates Control through the feed, then the app through the shell', async () => {
   const f = fixture({ withApp: true });
   try {
     await f.native.refresh(true);
@@ -378,7 +378,7 @@ test('packaged: "Update Strata" updates Control through the feed, then the app t
     assert.equal(job.state, 'done', job.error);
     assert.deepEqual(f.calls.map(c => c[0]), ['update', 'app-install']);
     assert.deepEqual(f.calls[0], ['update', false, true]);
-    assert.match(job.summary, /app update is installed\. Strata will restart/);
+    assert.match(job.summary, /app update is installed\. Deepcore will restart/);
   } finally { await f.native.close(); f.cleanup(); }
 });
 
@@ -429,7 +429,7 @@ test('#10194: an app update whose installer could not be started says why, with 
     const again = createNativeControl({ control: f.control, directory: f.data, spawnProcess: () => { throw new Error('no process'); }, fetcher: async () => Response.json({}), requests: () => [] });
     const job = again.state().jobs.find(j => j.id === started.id);
     assert.equal(job.state, 'error');
-    assert.match(job.error, /Windows would not start the installer, so Strata is still 0\.2\.33/);
+    assert.match(job.error, /Windows would not start the installer, so Deepcore is still 0\.2\.33/);
     assert.match(job.error, /Windows error 4551/, 'the number the shell recorded is in the message');
     assert.match(job.error, /not code-signed.*Smart App Control/s, 'and the policy block says what it is');
     assert.doesNotMatch(job.error, /started again/, 'no longer the unexplained sentence');
@@ -482,7 +482,7 @@ test('packaged: "Update engine" works in the first seconds, before the native sn
   const f = fixture();
   try {
     assert.equal(f.native.state().available, false, 'nothing has been read yet');
-    const started = f.native.operation('update-engine', {});      // used to throw "Connect the native Strata installation first."
+    const started = f.native.operation('update-engine', {});      // used to throw "Connect the native Deepcore installation first."
     const job = await finish(f.native, started.id);
     assert.equal(job.state, 'done', job.error);
   } finally { await f.native.close(); f.cleanup(); }
@@ -522,7 +522,7 @@ test('first-run card data: an offer with its size, nothing-fits with reasons, of
   assert.equal(offline.status, 'offline');
 });
 
-test('without the shell bridge "Update Strata" still updates Control and says nothing false about the app', async () => {
+test('without the shell bridge "Update Deepcore" still updates Control and says nothing false about the app', async () => {
   const f = fixture();
   try {
     await f.native.refresh(true);

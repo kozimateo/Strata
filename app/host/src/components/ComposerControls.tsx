@@ -207,7 +207,7 @@ export function ComposerControls({ session, onPreview, onAttach, onAttachFile, o
             if (!streaming && !reading) { void addFilesLatest.current(incoming); return; }
             // #5960: not taken while an answer is written or a file is read; it used to vanish without a word.
             const kind = busyDropKind(incoming);
-            if (kind === 'picture') pushToast('warn', tr('Picture not added'), tr('Strata is still busy with this chat. Add the picture again when it is done.'));
+            if (kind === 'picture') pushToast('warn', tr('Picture not added'), tr('Deepcore is still busy with this chat. Add the picture again when it is done.'));
             else if (kind === 'file') pushToast('warn', tr('The file was not added'), tr('Try dropping it again.'));
         };
         window.addEventListener('strata:drop-files', dropped);

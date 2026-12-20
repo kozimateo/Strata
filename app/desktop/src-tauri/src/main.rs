@@ -70,7 +70,7 @@ fn open_helper_window(app: &tauri::AppHandle, port: u16, session_id: &str, helpe
         let _ = window.unminimize(); let _ = window.show(); let _ = window.set_focus();
         return Ok(());
     }
-    let title = if name.trim().is_empty() { "Strata helper" } else { name.trim() };
+    let title = if name.trim().is_empty() { "Deepcore helper" } else { name.trim() };
     let mut url: tauri::Url = format!("http://127.0.0.1:{port}/").parse().map_err(|_| "The helper window address is invalid.")?;
     url.query_pairs_mut()
         .append_pair("helperWindow", "1")
@@ -1139,7 +1139,7 @@ fn devtools_wanted(value: Option<&str>) -> bool {
 fn open_window(app: &tauri::App, port: u16, shell_token: &str) -> Result<(), Box<dyn std::error::Error>> {
     let origin = format!("http://127.0.0.1:{port}");
     let url = origin.parse().expect("a valid loopback URL");
-    let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url)).title("Strata").inner_size(1440.0, 920.0).min_inner_size(900.0, 600.0)
+    let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url)).title("Deepcore").inner_size(1440.0, 920.0).min_inner_size(900.0, 600.0)
         .devtools(devtools_wanted(std::env::var("STRATA_DEVTOOLS").ok().as_deref()));
     // Dropping pictures on the chat (QA report 1, item 4). Windows: the shell's own file-drop handler is off, because with it on the system hands
     // the dropped file to the shell and the page never sees it; with it off the page gets ordinary drag and drop events (app/host DropZone), as

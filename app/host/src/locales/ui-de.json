@@ -1,8 +1,8 @@
 {
  "ui01": "Wartet auf Ihre Antwort",
  "ui02": "Wartet unten auf Ihre Antwort",
- "ui03": "Strata prüft dieses Modell noch auf gespeicherte Abstimmungen. Sobald das fertig ist, können Sie die Abstimmung starten.",
- "ui04": "Strata konnte die Abstimmungsdaten dieses Modells nicht lesen, deshalb lässt sich die Abstimmung nicht starten. Schließen Sie dieses Fenster und öffnen Sie es erneut.",
+ "ui03": "Deepcore prüft dieses Modell noch auf gespeicherte Abstimmungen. Sobald das fertig ist, können Sie die Abstimmung starten.",
+ "ui04": "Deepcore konnte die Abstimmungsdaten dieses Modells nicht lesen, deshalb lässt sich die Abstimmung nicht starten. Schließen Sie dieses Fenster und öffnen Sie es erneut.",
  "ui05": "Gespeicherte Abstimmungen werden geprüft…",
  "ui06": "Läuft noch seit {0}. Sie müssen nichts tun.",
  "ui07": "Die Schaltflächen unten warten, bis das fertig ist.",

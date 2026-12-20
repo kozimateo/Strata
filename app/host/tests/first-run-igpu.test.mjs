@@ -40,14 +40,14 @@ test('Intel graphics built into the processor is told from a discrete Arc and fr
 });
 
 test('the card says it in one sentence and keeps Continue without an engine', () => {
-  const branch = card.slice(card.indexOf('else if (intelProcessorGraphics(info.gpus)'), card.indexOf('        else {\n            main = <>{found}<p>{tr("Strata can’t pick an engine'));
-  assert.ok(branch.includes("This Intel graphics built into the processor isn’t supported on Windows yet. Strata’s Windows Intel engine runs on Arc Pro B70 / B65."));
+  const branch = card.slice(card.indexOf('else if (intelProcessorGraphics(info.gpus)'), card.indexOf('        else {\n            main = <>{found}<p>{tr("Deepcore can’t pick an engine'));
+  assert.ok(branch.includes("This Intel graphics built into the processor isn’t supported on Windows yet. Deepcore’s Windows Intel engine runs on Arc Pro B70 / B65."));
   assert.ok(branch.includes('Continue without an engine'));
   assert.ok(!branch.includes('info.reasons'), 'no raw package reasons in that card');
 });
 
 test('the sentence exists in all ten languages', () => {
-  const LINE = 'This Intel graphics built into the processor isn’t supported on Windows yet. Strata’s Windows Intel engine runs on Arc Pro B70 / B65.';
+  const LINE = 'This Intel graphics built into the processor isn’t supported on Windows yet. Deepcore’s Windows Intel engine runs on Arc Pro B70 / B65.';
   const en = JSON.parse(readFileSync(new URL('../src/locales/guic-en.json', import.meta.url), 'utf8'));
   const key = Object.keys(en).find(k => en[k] === LINE);
   assert.ok(key, 'the English key');

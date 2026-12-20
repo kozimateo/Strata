@@ -24,7 +24,7 @@ use std::time::{Duration, Instant};
 
 use crate::desktoplog::{self, say, Log, Ring};
 
-pub const BROWSER_NOTICE: &str = "Strata opened in your browser because the app window couldn't start on this computer.";
+pub const BROWSER_NOTICE: &str = "Deepcore opened in your browser because the app window couldn't start on this computer.";
 
 /// What the command line asked for.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -55,12 +55,12 @@ pub fn parse_args(args: &[String], ui_env: Option<&str>) -> Options {
     o
 }
 
-pub const HELP: &str = "Strata\n\
-  (no option)  open the Strata app window\n\
-  --browser    open Strata in your default browser instead of the app window (same as STRATA_UI=browser)\n\
-  --quit       stop a running Strata (its engine too) and leave\n\
+pub const HELP: &str = "Deepcore\n\
+  (no option)  open the Deepcore app window\n\
+  --browser    open Deepcore in your default browser instead of the app window (same as STRATA_UI=browser)\n\
+  --quit       stop a running Deepcore (its engine too) and leave\n\
   --save-logs  put the logs (including the log of an app window crash) into one file in your Downloads folder, to send to us\n\
-Closing the browser tab does not stop Strata in browser mode: use Quit Strata in the menu, or --quit.\n";
+Closing the browser tab does not stop Deepcore in browser mode: use Quit Deepcore in the menu, or --quit.\n";
 
 /// The command a person types to run this app again, for the messages ("run: Strata.AppImage --quit").
 pub fn command_name() -> String {
@@ -74,7 +74,7 @@ pub fn command_name() -> String {
 
 pub fn browser_chosen_line(port: u16) -> String {
     format!(
-        "Strata is open in your browser at http://127.0.0.1:{port}/. Closing the tab does not stop Strata: choose Quit Strata in the menu, or run {} --quit.",
+        "Deepcore is open in your browser at http://127.0.0.1:{port}/. Closing the tab does not stop Deepcore: choose Quit Deepcore in the menu, or run {} --quit.",
         command_name()
     )
 }
@@ -621,9 +621,9 @@ mod tests {
 
     #[test]
     fn the_browser_message_is_the_plain_sentence_and_names_the_way_out() {
-        assert_eq!(BROWSER_NOTICE, "Strata opened in your browser because the app window couldn't start on this computer.");
+        assert_eq!(BROWSER_NOTICE, "Deepcore opened in your browser because the app window couldn't start on this computer.");
         let line = browser_chosen_line(47831);
-        assert!(line.contains("http://127.0.0.1:47831/") && line.contains("--quit") && line.contains("Quit Strata"));
+        assert!(line.contains("http://127.0.0.1:47831/") && line.contains("--quit") && line.contains("Quit Deepcore"));
         assert!(open_by_hand_line(47831).contains("127.0.0.1:47831"));
     }
 

@@ -14,7 +14,7 @@ const linux = realProfile({ platform: 'linux', home: '/home/real' });
 const sandboxCmd = { LOCALAPPDATA: 'C:\\Work\\sb\\local', APPDATA: 'C:\\Work\\sb\\roaming', STRATA_DATA_DIR: 'C:\\Work\\sb\\data', STRATA_COMPONENTS_DIR: 'C:\\Work\\sb\\comp', USERPROFILE: 'C:\\Users\\Real' };
 const winDocs = { documents: () => 'C:\\Users\\Real\\OneDrive\\Documents' };        // what the system says (Windows ignores the environment for it)
 
-test('the real Strata folders are the account\'s own, Documents as the system names it', () => {
+test('the real Deepcore folders are the account\'s own, Documents as the system names it', () => {
   assert.deepEqual(win.folders.map(f => f.toLowerCase()), ['c:\\users\\real\\.strata', 'c:\\users\\real\\appdata\\local\\strata', 'c:\\users\\real\\appdata\\roaming\\strata',
     'c:\\users\\real\\onedrive\\documents\\strata', 'c:\\users\\real\\documents\\strata']);
   assert.ok(linux.folders.includes('/home/real/.strata') && linux.folders.includes('/home/real/Documents/Strata'));
@@ -36,11 +36,11 @@ test('#7768: a Roaming (or Local) AppData that Windows redirects to another driv
   assert.equal(isRelocated(env, win), true, 'without asking Windows the redirect looks like a sandbox (the bug)');
   assert.equal(isRelocated(env, redirected), false);
   assert.equal(sandboxLayout(env, redirected, winDocs).relocated, false);
-  assert.ok(redirected.folders.map(f => f.toLowerCase()).includes('d:\\redirect\\roaming\\strata'), 'the redirected Strata folder is still a real folder a sandbox must not use');
+  assert.ok(redirected.folders.map(f => f.toLowerCase()).includes('d:\\redirect\\roaming\\strata'), 'the redirected Deepcore folder is still a real folder a sandbox must not use');
   // a sandbox still is one: its APPDATA is not the system's answer, and one that points into the real redirected folder is refused
   assert.equal(isRelocated(sandboxCmd, redirected), true);
   const into = sandboxLayout({ ...sandboxCmd, STRATA_COMPONENTS_DIR: 'D:\\Redirect\\Roaming\\Strata\\components' }, redirected, winDocs);
-  assert.match(into.problems.join(' '), /inside the real Strata folder/);
+  assert.match(into.problems.join(' '), /inside the real Deepcore folder/);
 });
 
 test('sandbox.cmd\'s variables make a relocated start; the state folder and Documents are derived beside the data folder and exported', () => {
@@ -74,16 +74,16 @@ test('a relocated start whose folders are elsewhere already is left alone', () =
   assert.deepEqual([layout.derived, layout.problems], [{}, []]);
 });
 
-test('a relocated start refuses to use a real Strata folder, and says which variable', () => {
-  assert.throws(() => applySandboxLayout({ ...sandboxCmd, STRATA_HOME: 'C:\\Users\\Real\\.strata' }, win, winDocs), /STRATA_HOME=C:\\Users\\Real\\\.strata is inside the real Strata folder/);
-  assert.throws(() => applySandboxLayout({ ...sandboxCmd, STRATA_MODELS_DIR: 'C:\\Users\\Real\\OneDrive\\Documents\\Strata\\Models' }, win, winDocs), /STRATA_MODELS_DIR=.*is inside the real Strata folder/);
+test('a relocated start refuses to use a real Deepcore folder, and says which variable', () => {
+  assert.throws(() => applySandboxLayout({ ...sandboxCmd, STRATA_HOME: 'C:\\Users\\Real\\.strata' }, win, winDocs), /STRATA_HOME=C:\\Users\\Real\\\.strata is inside the real Deepcore folder/);
+  assert.throws(() => applySandboxLayout({ ...sandboxCmd, STRATA_MODELS_DIR: 'C:\\Users\\Real\\OneDrive\\Documents\\Strata\\Models' }, win, winDocs), /STRATA_MODELS_DIR=.*is inside the real Deepcore folder/);
   assert.throws(() => applySandboxLayout({ ...sandboxCmd, STRATA_WORKSPACE: 'C:\\Users\\Real\\Documents\\Strata\\Workspace' }, win, winDocs), /STRATA_WORKSPACE=/);
-  assert.throws(() => applySandboxLayout({ STRATA_SANDBOX: '1', USERPROFILE: 'C:\\Users\\Real' }, win, winDocs), /real Strata folder/);        // asked for, but nothing to derive from
+  assert.throws(() => applySandboxLayout({ STRATA_SANDBOX: '1', USERPROFILE: 'C:\\Users\\Real' }, win, winDocs), /real Deepcore folder/);        // asked for, but nothing to derive from
 });
 
 test('Linux and macOS: a different HOME or XDG folder is a relocated start; STRATA_SANDBOX=1 is an explicit one', () => {
   assert.equal(isRelocated({ STRATA_SANDBOX: '1', HOME: '/home/real' }, linux), true);
-  assert.throws(() => applySandboxLayout({ STRATA_SANDBOX: '1', HOME: '/home/real', STRATA_HOME: '/home/real/.strata' }, linux, { documents: () => '/home/real/Documents' }), /real Strata folder/);
+  assert.throws(() => applySandboxLayout({ STRATA_SANDBOX: '1', HOME: '/home/real', STRATA_HOME: '/home/real/.strata' }, linux, { documents: () => '/home/real/Documents' }), /real Deepcore folder/);
   const env = { STRATA_SANDBOX: '1', HOME: '/home/real', STRATA_DATA_DIR: '/tmp/sb/data' };            // the real HOME, but the data folder is the sandbox's: the state and Documents move there
   const layout = sandboxLayout(env, linux, { documents: () => '/home/real/Documents' });
   assert.deepEqual(layout.derived, { STRATA_HOME: '/tmp/sb/data/host', STRATA_DOCUMENTS_DIR: '/tmp/sb/data/Documents' });
@@ -104,7 +104,7 @@ test('the host process: a relocated start never keeps a real folder; a start tha
     for (const value of [got.home, got.docs]) if (value) assert.ok(value.startsWith(dir), `${value} is inside the sandbox`);
     const refused = run({ STRATA_SANDBOX: '1', STRATA_DATA_DIR: join(dir, 'data'), STRATA_HOME: join(real, '.strata'), LOCALAPPDATA: join(dir, 'local'), HOME: join(dir, 'home') });
     assert.notEqual(refused.status, 0);
-    assert.match(refused.stderr, /relocated profile.*did not start.*STRATA_HOME=.*\.strata is inside the real Strata folder/s);
+    assert.match(refused.stderr, /relocated profile.*did not start.*STRATA_HOME=.*\.strata is inside the real Deepcore folder/s);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

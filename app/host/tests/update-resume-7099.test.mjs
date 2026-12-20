@@ -9,8 +9,8 @@ import { createAgentBridge } from '../server/agent/agent-bridge.mjs';
 import { CONTROL_UPDATED } from '../server/update-messages.mjs';
 
 /**
- * #7099: "Update Strata" paused the chat agent (agent.prepareForUpdate) and only a host restart cleared the pause. A Control-only update installs no app, so the app
- * never restarted and every chat turn failed with "Agent work is paused for the Strata update. Restart Strata to resume."
+ * #7099: "Update Deepcore" paused the chat agent (agent.prepareForUpdate) and only a host restart cleared the pause. A Control-only update installs no app, so the app
+ * never restarted and every chat turn failed with "Agent work is paused for the Deepcore update. Restart Deepcore to resume."
  * The pause now ends when the update job ends without an app install (Control-only, nothing new, failed, cancelled) and stays only once the app installer took over.
  */
 
@@ -57,8 +57,8 @@ test('a Control-only update ends without an app install: the agent is resumed, a
     assert.equal(job.state, 'done', job.error);
     assert.deepEqual(f.events, ['pause', 'control-update', 'resume']);
     assert.equal(job.summary, CONTROL_UPDATED);
-    assert.match(job.summary, /quit Strata completely/, 'the host keeps running the Control it started with, so the message says to quit and open Strata again');
-    assert.match(job.summary, /next time Strata starts/);
+    assert.match(job.summary, /quit Deepcore completely/, 'the host keeps running the Control it started with, so the message says to quit and open Deepcore again');
+    assert.match(job.summary, /next time Deepcore starts/);
   } finally { await f.native.close(); }
 });
 
@@ -106,13 +106,13 @@ test('a cancelled update resumes the agent', async () => {
   } finally { await f.native.close(); }
 });
 
-test('a new app is installed: the pause stays, the installer restarts Strata', async () => {
+test('a new app is installed: the pause stays, the installer restarts Deepcore', async () => {
   const f = fixture({ appVerdict: { available: true, version: '0.2.22' } });
   try {
     const job = await run(f);
     assert.equal(job.state, 'done', job.error);
     assert.deepEqual(f.events, ['pause', 'control-update', 'app-install'], 'no resume after the app installer took over');
-    assert.match(job.summary, /Strata will restart/);
+    assert.match(job.summary, /Deepcore will restart/);
     assert.doesNotMatch(job.summary, /quit Strata/, 'the app restarts by itself: no instruction to quit');
   } finally { await f.native.close(); }
 });
@@ -179,7 +179,7 @@ test('the bridge: resuming when nothing is paused does nothing', async () => {
   try { assert.deepEqual(await b.resumeAfterUpdate(), { resumed: false }); } finally { await b.close(); }
 });
 
-test('end to end: a Control-only "Update Strata" through the real bridge leaves chat working', async () => {
+test('end to end: a Control-only "Update Deepcore" through the real bridge leaves chat working', async () => {
   const b = bridge();
   let sawPause = false;
   // the native control with the real bridge wired as server/index.mjs does
