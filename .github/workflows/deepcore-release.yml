@@ -115,7 +115,7 @@ jobs:
           $v = $env:CUDA_WINDOWS; $mm = ($v -split '\.')[0..1] -join '.'
           $url = "https://developer.download.nvidia.com/compute/cuda/$v/network_installers/cuda_${v}_windows_network.exe"
           Invoke-WebRequest $url -OutFile cuda.exe
-          $parts = 'nvcc','nvvm','crt','cccl','cudart','cublas','cublas_dev','nvrtc','nvrtc_dev','nvml_dev','nvptxcompiler','nvjitlink','nvfatbin','cuda_profiler_api' | ForEach-Object { "${_}_$mm" }
+          $parts = 'nvcc','nvvm','crt','thrust','cudart','cublas','cublas_dev','nvrtc','nvrtc_dev','nvml_dev','nvptxcompiler','nvjitlink','nvfatbin' | ForEach-Object { "${_}_$mm" }
           $p = Start-Process .\cuda.exe -ArgumentList (@('-s') + $parts) -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "CUDA installer exit $($p.ExitCode)" }
           $root = "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v$mm"
