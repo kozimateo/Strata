@@ -12,6 +12,7 @@ name: Deepcore release
 on:
   push:
     branches: [deepcore-release]
+    tags: ['v*']                 # a version tag publishes that version (it must match app/desktop/package.json)
     paths-ignore: ['docs/**', '**/*.md']
   workflow_dispatch:
     inputs:
@@ -43,9 +44,14 @@ jobs:
         with: { persist-credentials: false }
       - id: v
         env:
-          PUBLISH: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
+          PUBLISH: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish) || startsWith(github.ref, 'refs/tags/v') }}
+          REF_NAME: ${{ github.ref_name }}
+          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
         run: |
           version=$(python3 -c "import json;print(json.load(open('app/desktop/package.json'))['version'])")
+          if [ "$IS_TAG" = true ] && [ "$REF_NAME" != "v$version" ]; then
+            echo "::error::tag $REF_NAME does not match the app version v$version"; exit 1
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if [ "$PUBLISH" = true ]; then
             [ -f tools/deepcore/keys.json ] || { echo "::error::publish needs tools/deepcore/keys.json: run tools/deepcore/setup-keys.sh in a Codespace first"; exit 1; }
