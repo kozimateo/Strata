@@ -1,0 +1,8 @@
+{
+  "feed": {
+    "alg": "ed25519",
+    "key_id": "047a4faa08cb2e35",
+    "public": "Zrg/VoqYiAW9ns2rg+atfZJR0/M8DhHa9acGzKSY96c="
+  },
+  "app_minisign_public": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ2ODcxMjc2OTI0OEM1MjYKUldRbXhVaVNkaEtIMXJYVzlDT09LeENlNmZBYThKQVNGMU04RDE1NWVndzVXWE9mcDg2dGQzU2QK"
+}
